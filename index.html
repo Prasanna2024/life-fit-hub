@@ -7,161 +7,207 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="LifeFit Pro" />
   <link rel="manifest" href="manifest.json" />
-  <link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/2964/2964514.png" />
-  <title>LifeFit Pro — All-in-One Tracker</title>
+  <title>LifeFit Pro — Prasanna's Hypertrophy & FODMAP Hub</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
-    body { -webkit-tap-highlight-color: transparent; background-color: #0f172a; color: #f8fafc; }
+    body { -webkit-tap-highlight-color: transparent; background-color: #090d16; color: #f8fafc; }
     .tab-active { color: #38bdf8; border-top: 2px solid #38bdf8; }
+    /* Biomechanical Exercise Animations */
+    @keyframes pressUp { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-18px); } }
+    @keyframes pullDown { 0%, 100% { transform: translateY(-16px); } 50% { transform: translateY(6px); } }
+    @keyframes squatMove { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(16px); } }
+    @keyframes curlArc { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(-65deg); } }
+    @keyframes lateralRaise { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(-70deg); } }
+    .anim-press { animation: pressUp 2s ease-in-out infinite; }
+    .anim-pull { animation: pullDown 2.2s ease-in-out infinite; }
+    .anim-squat { animation: squatMove 2.4s ease-in-out infinite; }
+    .anim-curl { transform-origin: 50px 45px; animation: curlArc 1.8s ease-in-out infinite; }
+    .anim-raise { transform-origin: 50px 35px; animation: lateralRaise 2s ease-in-out infinite; }
   </style>
 </head>
 <body class="pb-24 font-sans antialiased">
 
-  <!-- Header -->
-  <header class="sticky top-0 z-20 bg-slate-900/95 backdrop-blur border-b border-slate-800 px-4 py-3 flex justify-between items-center">
-    <div>
-      <h1 class="text-lg font-bold text-sky-400">LifeFit Pro</h1>
-      <p class="text-xs text-slate-400" id="headerDate"></p>
+  <!-- LOGIN / PROFILE GATE -->
+  <div id="loginScreen" class="fixed inset-0 z-50 bg-slate-950 flex flex-col justify-center px-6">
+    <div class="max-w-sm mx-auto w-full bg-slate-900 border border-slate-800 rounded-3xl p-6 shadow-2xl space-y-5">
+      <div class="text-center space-y-1">
+        <div class="w-14 h-14 mx-auto rounded-2xl bg-sky-500/20 border border-sky-400/40 flex items-center justify-center text-2xl">⚡</div>
+        <h1 class="text-xl font-bold text-white tracking-tight">LifeFit Pro <span class="text-sky-400">OS</span></h1>
+        <p class="text-xs text-slate-400">4-Day Hypertrophy • Low-FODMAP • Analytics</p>
+      </div>
+      <div class="space-y-3">
+        <div>
+          <label class="text-[11px] uppercase tracking-wider text-slate-400">Athlete Name</label>
+          <input id="loginName" type="text" value="Prasanna" class="w-full mt-1 bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:border-sky-400 outline-none" />
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="text-[11px] uppercase tracking-wider text-slate-400">Daily Protein (g)</label>
+            <input id="loginProtein" type="number" value="130" class="w-full mt-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white" />
+          </div>
+          <div>
+            <label class="text-[11px] uppercase tracking-wider text-slate-400">4-Digit PIN (Optional)</label>
+            <input id="loginPin" type="password" maxlength="4" placeholder="••••" class="w-full mt-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white" />
+          </div>
+        </div>
+        <button onclick="completeLogin()" class="w-full bg-gradient-to-r from-sky-500 to-emerald-400 text-slate-950 font-bold py-3 rounded-xl text-sm shadow-lg">
+          Enter Training Hub →
+        </button>
+      </div>
     </div>
-    <button onclick="requestNotifPermission()" class="bg-sky-500/20 text-sky-300 border border-sky-500/40 px-3 py-1.5 rounded-full text-xs font-medium">
-      🔔 Alerts
-    </button>
+  </div>
+
+  <!-- TOP HEADER -->
+  <header class="sticky top-0 z-20 bg-slate-950/90 backdrop-blur border-b border-slate-800/80 px-4 py-3 flex justify-between items-center">
+    <div class="flex items-center gap-2.5">
+      <div class="w-9 h-9 rounded-full bg-gradient-to-tr from-sky-500 to-emerald-400 flex items-center justify-center font-bold text-slate-950 text-sm" id="avatarInitial">P</div>
+      <div>
+        <h1 class="text-sm font-bold text-white">Welcome, <span id="displayUserName" class="text-sky-400">Prasanna</span></h1>
+        <p class="text-[11px] text-slate-400" id="headerDate"></p>
+      </div>
+    </div>
+    <div class="flex gap-2">
+      <button onclick="requestNotifPermission()" class="bg-sky-500/15 text-sky-300 border border-sky-500/30 px-2.5 py-1.5 rounded-full text-xs">🔔</button>
+      <button onclick="logoutUser()" class="bg-slate-800 text-slate-300 px-2.5 py-1.5 rounded-full text-xs">Lock</button>
+    </div>
   </header>
 
   <main class="p-4 max-w-md mx-auto space-y-5">
 
-    <!-- TAB 1: DIET & HYDRATION -->
-    <section id="view-diet" class="space-y-4">
-      <!-- Protein Progress -->
-      <div class="bg-slate-800/80 rounded-2xl p-4 border border-slate-700">
+    <!-- TAB 1: 4-DAY ANIMATED GYM ADVISOR -->
+    <section id="view-workout" class="space-y-4">
+      <!-- Day Selector Pills -->
+      <div class="grid grid-cols-4 gap-1.5 bg-slate-900 p-1.5 rounded-2xl border border-slate-800">
+        <button onclick="selectSplitDay('Day1')" id="btn-Day1" class="split-btn bg-sky-500 text-slate-950 font-bold py-2 rounded-xl text-xs">Day 1<br><span class="text-[10px] font-normal">Upper A</span></button>
+        <button onclick="selectSplitDay('Day2')" id="btn-Day2" class="split-btn text-slate-400 py-2 rounded-xl text-xs">Day 2<br><span class="text-[10px]">Lower A</span></button>
+        <button onclick="selectSplitDay('Day3')" id="btn-Day3" class="split-btn text-slate-400 py-2 rounded-xl text-xs">Day 3<br><span class="text-[10px]">Upper B</span></button>
+        <button onclick="selectSplitDay('Day4')" id="btn-Day4" class="split-btn text-slate-400 py-2 rounded-xl text-xs">Day 4<br><span class="text-[10px]">Lower B</span></button>
+      </div>
+
+      <!-- Animated Exercise Cards -->
+      <div id="exerciseListContainer" class="space-y-3"></div>
+    </section>
+
+    <!-- TAB 2: LOW-FODMAP DIET & HYDRATION -->
+    <section id="view-diet" class="hidden space-y-4">
+      <div class="bg-slate-900 rounded-2xl p-4 border border-slate-800">
         <div class="flex justify-between items-end mb-2">
           <div>
-            <span class="text-xs uppercase tracking-wider text-slate-400">Daily Protein Goal</span>
-            <h2 class="text-2xl font-bold text-white"><span id="proteinTotal">0</span> <span class="text-sm font-normal text-slate-400">/ 130g</span></h2>
+            <span class="text-[11px] uppercase tracking-wider text-slate-400">Daily Protein Target</span>
+            <h2 class="text-2xl font-bold text-white"><span id="proteinTotal">0</span> <span class="text-sm font-normal text-slate-400">/ <span id="targetProteinDisplay">130</span>g</span></h2>
           </div>
           <span id="proteinPct" class="text-sm font-semibold text-emerald-400">0%</span>
         </div>
-        <div class="w-full bg-slate-700 rounded-full h-2.5">
-          <div id="proteinBar" class="bg-emerald-400 h-2.5 rounded-full transition-all duration-300" style="width: 0%"></div>
+        <div class="w-full bg-slate-800 rounded-full h-2.5">
+          <div id="proteinBar" class="bg-gradient-to-r from-sky-400 to-emerald-400 h-2.5 rounded-full transition-all duration-300" style="width: 0%"></div>
         </div>
       </div>
 
-      <!-- Water Tracker (3.5L Creatine Hydration) -->
-      <div class="bg-slate-800/80 rounded-2xl p-4 border border-slate-700 flex justify-between items-center">
+      <div class="bg-slate-900 rounded-2xl p-3.5 border border-slate-800 flex justify-between items-center">
         <div>
-          <span class="text-xs text-slate-400 uppercase">Hydration (Target: 3.5L)</span>
-          <p class="text-lg font-bold text-sky-300"><span id="waterLiters">0.0</span> L</p>
+          <span class="text-[11px] text-slate-400 uppercase">Hydration (Creatine Target: 3.5L)</span>
+          <p class="text-base font-bold text-sky-300"><span id="waterLiters">0.00</span> L</p>
         </div>
         <div class="flex gap-2">
-          <button onclick="updateWater(-0.25)" class="bg-slate-700 px-3 py-1.5 rounded-xl text-sm font-bold">-</button>
+          <button onclick="updateWater(-0.25)" class="bg-slate-800 px-3 py-1.5 rounded-xl text-sm font-bold">-</button>
           <button onclick="updateWater(0.25)" class="bg-sky-500 text-slate-950 px-3 py-1.5 rounded-xl text-sm font-bold">+250ml</button>
         </div>
       </div>
 
-      <!-- Low-FODMAP Meal Checklist -->
       <div class="space-y-2.5" id="mealChecklist"></div>
-    </section>
-
-    <!-- TAB 2: GYM WORKOUT TRACKER -->
-    <section id="view-workout" class="hidden space-y-4">
-      <div class="bg-slate-800/80 rounded-2xl p-4 border border-slate-700 space-y-3">
-        <h2 class="text-base font-semibold text-sky-300">Log Exercise Set</h2>
-        <select id="workoutSplit" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-2.5 text-sm">
-          <option value="Push">Push (Chest / Shoulders / Triceps)</option>
-          <option value="Pull">Pull (Back / Biceps / Rear Delts)</option>
-          <option value="Legs">Legs & Core</option>
-          <option value="Cardio">Treadmill / Outdoor Run</option>
-        </select>
-        <div class="grid grid-cols-3 gap-2">
-          <input id="exerciseName" type="text" placeholder="Exercise (e.g., Bench Press)" class="col-span-3 bg-slate-900 border border-slate-700 rounded-xl p-2.5 text-sm" />
-          <input id="weightKg" type="number" placeholder="Kg / Mins" class="bg-slate-900 border border-slate-700 rounded-xl p-2.5 text-sm" />
-          <input id="repsCount" type="number" placeholder="Reps / Km" class="bg-slate-900 border border-slate-700 rounded-xl p-2.5 text-sm" />
-          <button onclick="logWorkout()" class="bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold rounded-xl text-sm">Log</button>
-        </div>
-      </div>
-
-      <div class="bg-slate-800/80 rounded-2xl p-4 border border-slate-700">
-        <h3 class="text-sm font-semibold text-slate-300 mb-2">Today's Workout Log</h3>
-        <ul id="workoutLogList" class="space-y-2 text-sm text-slate-300"></ul>
-      </div>
     </section>
 
     <!-- TAB 3: CHARTS & ANALYTICS -->
     <section id="view-charts" class="hidden space-y-4">
-      <div class="bg-slate-800/80 rounded-2xl p-4 border border-slate-700">
-        <h3 class="text-sm font-semibold text-sky-300 mb-3">7-Day Protein Intake (g)</h3>
-        <canvas id="proteinChart" height="170"></canvas>
-      </div>
-      <div class="bg-slate-800/80 rounded-2xl p-4 border border-slate-700">
-        <h3 class="text-sm font-semibold text-emerald-300 mb-3">7-Day Training Volume (kg × reps)</h3>
+      <div class="bg-slate-900 rounded-2xl p-4 border border-slate-800">
+        <h3 class="text-xs font-semibold uppercase tracking-wider text-sky-400 mb-3">7-Day Training Volume (kg × reps)</h3>
         <canvas id="volumeChart" height="170"></canvas>
       </div>
-      <div id="expenseChartCard" class="bg-slate-800/80 rounded-2xl p-4 border border-slate-700">
-        <h3 class="text-sm font-semibold text-amber-300 mb-3">Monthly Fitness & Food Spend (₹)</h3>
+      <div class="bg-slate-900 rounded-2xl p-4 border border-slate-800">
+        <h3 class="text-xs font-semibold uppercase tracking-wider text-emerald-400 mb-3">7-Day Protein Intake (g)</h3>
+        <canvas id="proteinChart" height="170"></canvas>
+      </div>
+      <div id="expenseChartCard" class="bg-slate-900 rounded-2xl p-4 border border-slate-800">
+        <h3 class="text-xs font-semibold uppercase tracking-wider text-amber-400 mb-3">Monthly Fitness & Food Spend (₹)</h3>
         <canvas id="expenseChart" height="170"></canvas>
       </div>
     </section>
 
-    <!-- TAB 4: ALARMS, NOTES & OPTIONAL ₹ EXPENSE -->
+    <!-- TAB 4: ALARMS & OPTIONAL ₹ EXPENSE -->
     <section id="view-settings" class="hidden space-y-4">
-      <!-- Alarms -->
-      <div class="bg-slate-800/80 rounded-2xl p-4 border border-slate-700 space-y-3">
-        <h2 class="text-base font-semibold text-sky-300">Meal & Gym Alarms</h2>
+      <div class="bg-slate-900 rounded-2xl p-4 border border-slate-800 space-y-3">
+        <h2 class="text-sm font-semibold text-sky-300">Meal & Gym Alarms</h2>
         <div class="flex gap-2">
-          <input id="alarmLabel" type="text" placeholder="Reminder label" class="flex-1 bg-slate-900 border border-slate-700 rounded-xl p-2 text-sm" />
-          <input id="alarmTime" type="time" class="bg-slate-900 border border-slate-700 rounded-xl p-2 text-sm" />
-          <button onclick="addAlarm()" class="bg-sky-500 text-slate-950 font-semibold px-3 rounded-xl text-sm">Add</button>
+          <input id="alarmLabel" type="text" placeholder="Reminder label" class="flex-1 bg-slate-950 border border-slate-800 rounded-xl p-2 text-xs" />
+          <input id="alarmTime" type="time" class="bg-slate-950 border border-slate-800 rounded-xl p-2 text-xs" />
+          <button onclick="addAlarm()" class="bg-sky-500 text-slate-950 font-semibold px-3 rounded-xl text-xs">Add</button>
         </div>
-        <ul id="alarmList" class="space-y-2 text-sm"></ul>
-        <button onclick="downloadICS()" class="w-full bg-slate-700 hover:bg-slate-600 text-white py-2.5 rounded-xl text-xs font-medium">
-          📅 Sync Alarms to iPhone Calendar (.ics)
+        <ul id="alarmList" class="space-y-2 text-xs"></ul>
+        <button onclick="downloadICS()" class="w-full bg-slate-800 hover:bg-slate-700 text-white py-2.5 rounded-xl text-xs font-medium">
+          📅 Sync Recurring Alarms to iPhone Calendar (.ics)
         </button>
       </div>
 
-      <!-- Optional Monthly Expense Tracker -->
-      <div class="bg-slate-800/80 rounded-2xl p-4 border border-slate-700 space-y-3">
+      <div class="bg-slate-900 rounded-2xl p-4 border border-slate-800 space-y-3">
         <div class="flex justify-between items-center">
-          <h2 class="text-base font-semibold text-amber-300">Monthly Expense Tracker</h2>
+          <h2 class="text-sm font-semibold text-amber-300">Monthly Expense Tracker (Optional)</h2>
           <label class="inline-flex items-center cursor-pointer">
             <input type="checkbox" id="toggleCost" onchange="toggleCostModule()" class="sr-only peer" checked>
             <div class="w-9 h-5 bg-slate-700 rounded-full peer peer-checked:bg-amber-400 after:content-[''] after:block after:w-4 after:h-4 after:bg-white after:rounded-full after:translate-x-0.5 after:translate-y-0.5 peer-checked:after:translate-x-4 transition-all"></div>
           </label>
         </div>
-
         <div id="costModuleBody" class="space-y-3">
-          <div class="flex justify-between text-sm bg-slate-900/80 p-3 rounded-xl">
-            <span class="text-slate-400">Month Total:</span>
+          <div class="flex justify-between text-xs bg-slate-950 p-3 rounded-xl">
+            <span class="text-slate-400">This Month's Spend:</span>
             <span class="font-bold text-amber-400" id="monthlySpendTotal">₹0</span>
           </div>
           <div class="grid grid-cols-3 gap-2">
-            <select id="costCategory" class="bg-slate-900 border border-slate-700 rounded-xl p-2 text-xs">
-              <option value="Supplements">Supplements</option>
+            <select id="costCategory" class="bg-slate-950 border border-slate-800 rounded-xl p-2 text-xs">
+              <option value="Supplements">Whey / Creatine</option>
               <option value="Groceries">FODMAP Food</option>
               <option value="Gym">Gym / Gear</option>
             </select>
-            <input id="costItem" type="text" placeholder="Item" class="bg-slate-900 border border-slate-700 rounded-xl p-2 text-xs" />
-            <input id="costAmount" type="number" placeholder="₹" class="bg-slate-900 border border-slate-700 rounded-xl p-2 text-xs" />
+            <input id="costItem" type="text" placeholder="Item" class="bg-slate-950 border border-slate-800 rounded-xl p-2 text-xs" />
+            <input id="costAmount" type="number" placeholder="₹" class="bg-slate-950 border border-slate-800 rounded-xl p-2 text-xs" />
           </div>
-          <button onclick="addExpense()" class="w-full bg-amber-400 text-slate-950 font-semibold py-2 rounded-xl text-sm">Add Expense</button>
+          <button onclick="addExpense()" class="w-full bg-amber-400 text-slate-950 font-semibold py-2 rounded-xl text-xs">Add Expense</button>
           <ul id="expenseList" class="space-y-1.5 text-xs text-slate-300 max-h-36 overflow-y-auto"></ul>
         </div>
       </div>
 
-      <!-- Daily Gut & Workout Notes + Backup -->
-      <div class="bg-slate-800/80 rounded-2xl p-4 border border-slate-700 space-y-3">
-        <h2 class="text-base font-semibold text-purple-300">Daily Gut & Lift Notes</h2>
-        <textarea id="dailyNotes" rows="3" onchange="saveNotes()" placeholder="Log digestion, energy levels, or PR notes..." class="w-full bg-slate-900 border border-slate-700 rounded-xl p-2.5 text-sm"></textarea>
-        <button onclick="exportBackup()" class="w-full bg-slate-700 text-slate-200 py-2 rounded-xl text-xs">💾 Export Data Backup (JSON)</button>
-      </div>
+      <button onclick="exportBackup()" class="w-full bg-slate-800 text-slate-300 py-2.5 rounded-xl text-xs">💾 Export Full Data Backup (JSON)</button>
     </section>
-
   </main>
 
-  <!-- Bottom Navigation -->
-  <nav class="fixed bottom-0 inset-x-0 bg-slate-900/95 backdrop-blur border-t border-slate-800 flex justify-around py-2.5 text-xs">
-    <button onclick="switchTab('diet')" id="nav-diet" class="tab-active flex flex-col items-center gap-1 px-3 py-1">🍽️<span>Diet</span></button>
-    <button onclick="switchTab('workout')" id="nav-workout" class="text-slate-400 flex flex-col items-center gap-1 px-3 py-1">🏋️<span>Gym</span></button>
+  <!-- MODAL FOR LOGGING SETS + FORM CUES -->
+  <div id="exerciseModal" class="hidden fixed inset-0 z-40 bg-black/80 backdrop-blur-sm flex items-end justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-3xl w-full max-w-md p-5 space-y-4">
+      <div class="flex justify-between items-start">
+        <div>
+          <span id="modalMuscle" class="text-[11px] font-bold uppercase text-sky-400"></span>
+          <h3 id="modalTitle" class="text-lg font-bold text-white"></h3>
+        </div>
+        <button onclick="closeModal()" class="text-slate-400 text-lg px-2">✕</button>
+      </div>
+      <div id="modalAnimBox" class="bg-slate-950 rounded-2xl p-4 flex items-center justify-center border border-slate-800 h-32"></div>
+      <p id="modalCue" class="text-xs text-slate-300 leading-relaxed bg-slate-800/60 p-3 rounded-xl"></p>
+      <div class="grid grid-cols-3 gap-2">
+        <input id="modalWeight" type="number" placeholder="Weight (kg)" class="bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-sm text-white" />
+        <input id="modalReps" type="number" placeholder="Reps" class="bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-sm text-white" />
+        <button onclick="saveSetFromModal()" class="bg-emerald-400 text-slate-950 font-bold rounded-xl text-sm">Log Set</button>
+      </div>
+      <div class="space-y-1">
+        <span class="text-[11px] text-slate-400 uppercase">Today's Sets for This Lift:</span>
+        <ul id="modalTodaySets" class="space-y-1 text-xs text-sky-300"></ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- BOTTOM NAV -->
+  <nav class="fixed bottom-0 inset-x-0 bg-slate-950/95 backdrop-blur border-t border-slate-800 flex justify-around py-2.5 text-xs">
+    <button onclick="switchTab('workout')" id="nav-workout" class="tab-active flex flex-col items-center gap-1 px-3 py-1">🏋️<span>4-Day Gym</span></button>
+    <button onclick="switchTab('diet')" id="nav-diet" class="text-slate-400 flex flex-col items-center gap-1 px-3 py-1">🍽️<span>Diet</span></button>
     <button onclick="switchTab('charts')" id="nav-charts" class="text-slate-400 flex flex-col items-center gap-1 px-3 py-1">📊<span>Charts</span></button>
     <button onclick="switchTab('settings')" id="nav-settings" class="text-slate-400 flex flex-col items-center gap-1 px-3 py-1">⚙️<span>Hub</span></button>
   </nav>
@@ -170,6 +216,47 @@
     const TODAY = new Date().toISOString().split('T')[0];
     const MONTH_KEY = TODAY.slice(0, 7);
     document.getElementById('headerDate').innerText = new Date().toDateString();
+
+    // Animated Biomechanical SVG Generator
+    function getAnimSVG(type) {
+      if (type === 'press') return `<svg viewBox="0 0 100 80" class="w-24 h-20"><rect x="20" y="60" width="60" height="6" rx="3" fill="#475569"/><circle cx="50" cy="48" r="7" fill="#38bdf8"/><g class="anim-press"><line x1="15" y1="36" x2="85" y2="36" stroke="#34d399" stroke-width="4" stroke-linecap="round"/><rect x="12" y="28" width="6" height="16" rx="2" fill="#f8fafc"/><rect x="82" y="28" width="6" height="16" rx="2" fill="#f8fafc"/></g></svg>`;
+      if (type === 'pull') return `<svg viewBox="0 0 100 80" class="w-24 h-20"><line x1="10" y1="10" x2="90" y2="10" stroke="#475569" stroke-width="4"/><circle cx="50" cy="52" r="7" fill="#38bdf8"/><rect x="42" y="60" width="16" height="15" rx="4" fill="#334155"/><g class="anim-pull"><line x1="20" y1="26" x2="80" y2="26" stroke="#34d399" stroke-width="4" stroke-linecap="round"/><line x1="50" y1="10" x2="50" y2="26" stroke="#94a3b8" stroke-width="2" stroke-dasharray="3,2"/></g></svg>`;
+      if (type === 'squat') return `<svg viewBox="0 0 100 80" class="w-24 h-20"><line x1="15" y1="72" x2="85" y2="72" stroke="#475569" stroke-width="3"/><g class="anim-squat"><circle cx="50" cy="22" r="7" fill="#38bdf8"/><line x1="20" y1="31" x2="80" y2="31" stroke="#34d399" stroke-width="4" stroke-linecap="round"/><rect x="44" y="32" width="12" height="22" rx="4" fill="#0ea5e9"/></g></svg>`;
+      if (type === 'curl') return `<svg viewBox="0 0 100 80" class="w-24 h-20"><circle cx="50" cy="22" r="7" fill="#38bdf8"/><rect x="43" y="31" width="14" height="28" rx="4" fill="#334155"/><g class="anim-curl"><line x1="50" y1="45" x2="76" y2="45" stroke="#34d399" stroke-width="5" stroke-linecap="round"/><circle cx="78" cy="45" r="5" fill="#f8fafc"/></g></svg>`;
+      return `<svg viewBox="0 0 100 80" class="w-24 h-20"><circle cx="50" cy="22" r="7" fill="#38bdf8"/><rect x="43" y="31" width="14" height="28" rx="4" fill="#334155"/><g class="anim-raise"><line x1="50" y1="35" x2="80" y2="55" stroke="#34d399" stroke-width="4" stroke-linecap="round"/><circle cx="82" cy="56" r="4" fill="#f8fafc"/></g></svg>`;
+    }
+
+    const FOUR_DAY_PLAN = {
+      Day1: [
+        { name: 'Flat Barbell / DB Bench Press', sets: '4 × 8-10', muscle: 'Chest & Front Delts', anim: 'press', cue: 'Retract shoulder blades, lower bar to mid-chest with control, press explosively without flaring elbows 90°.' },
+        { name: 'Wide-Grip Lat Pulldown', sets: '4 × 10-12', muscle: 'Lats & Upper Back', anim: 'pull', cue: 'Drive elbows down toward your hips, squeeze lats at the bottom, control the return stretch.' },
+        { name: 'Incline Dumbbell Press', sets: '3 × 10-12', muscle: 'Upper Chest', anim: 'press', cue: 'Set bench to 30°. Keep wrists stacked over elbows and pause briefly at chest stretch.' },
+        { name: 'Seated Cable Row', sets: '3 × 10-12', muscle: 'Mid-Back & Rhomboids', anim: 'pull', cue: 'Keep chest tall, pull handle to lower ribs, squeeze shoulder blades together for 1 second.' },
+        { name: 'Dumbbell Lateral Raises', sets: '4 × 12-15', muscle: 'Side Delts', anim: 'raise', cue: 'Lead with elbows slightly forward in the scapular plane; stop at shoulder height.' },
+        { name: 'Cable Tricep Pushdown', sets: '3 × 12-15', muscle: 'Triceps', anim: 'press', cue: 'Pin elbows to your sides and fully lock out at the bottom.' }
+      ],
+      Day2: [
+        { name: 'Barbell Back Squat', sets: '4 × 6-8', muscle: 'Quads & Glutes', anim: 'squat', cue: 'Brace core hard, break at hips and knees together, descend to parallel, drive through mid-foot.' },
+        { name: '45° Leg Press', sets: '3 × 10-12', muscle: 'Quads', anim: 'squat', cue: 'Place feet shoulder-width mid-platform; lower until knees reach 90° without lifting lower back.' },
+        { name: 'Romanian Deadlift (RDL)', sets: '3 × 8-10', muscle: 'Hamstrings & Glutes', anim: 'squat', cue: 'Push hips straight back with soft knees until deep hamstring stretch; keep bar close to shins.' },
+        { name: 'Leg Extension Machine', sets: '3 × 12-15', muscle: 'Quad Isolation', anim: 'curl', cue: 'Pause 1 second at full knee extension for maximum quad contraction.' },
+        { name: 'Standing Calf Raises', sets: '4 × 12-15', muscle: 'Calves', anim: 'press', cue: 'Pause 2 seconds in the bottom stretch on every rep to eliminate bounce.' }
+      ],
+      Day3: [
+        { name: 'Seated Overhead DB Press', sets: '4 × 8-10', muscle: 'Shoulders', anim: 'press', cue: 'Keep core braced, press dumbbells overhead without arching lower back.' },
+        { name: 'Chest-Supported T-Bar / DB Row', sets: '4 × 10-12', muscle: 'Upper & Mid Back', anim: 'pull', cue: 'Keep chest glued to pad so momentum cannot take over; pull elbows high and back.' },
+        { name: 'Pec Deck Machine Fly', sets: '3 × 12-15', muscle: 'Chest Isolation', anim: 'raise', cue: 'Maintain a slight bend in elbows and bring inner elbows together.' },
+        { name: 'Dumbbell Hammer Curls', sets: '3 × 10-12', muscle: 'Biceps & Brachialis', anim: 'curl', cue: 'Keep palms facing each other, avoid swinging torso, control the negative.' },
+        { name: 'Overhead Cable Tricep Extension', sets: '3 × 12-15', muscle: 'Long Head Triceps', anim: 'press', cue: 'Keep elbows pointed forward to maximize deep tricep stretch.' }
+      ],
+      Day4: [
+        { name: 'Conventional / Trap-Bar Deadlift', sets: '3 × 5-6', muscle: 'Full Posterior Chain', anim: 'squat', cue: 'Pull slack out of the bar, keep spine neutral, push floor away with legs.' },
+        { name: 'Bulgarian Split Squats', sets: '3 × 10 / leg', muscle: 'Quads & Glutes', anim: 'squat', cue: 'Drop back knee straight down, keep front shin vertical, drive through front heel.' },
+        { name: 'Lying / Seated Hamstring Curl', sets: '4 × 10-12', muscle: 'Hamstrings', anim: 'curl', cue: 'Keep hips pressed flat into the pad; squeeze heels toward glutes.' },
+        { name: 'Barbell Hip Thrusts', sets: '3 × 10-12', muscle: 'Glutes', anim: 'press', cue: 'Tuck chin slightly, drive hips up to full lockout, hold 1 second at top.' },
+        { name: 'Hanging Leg / Knee Raises', sets: '3 × 12-15', muscle: 'Core / Abs', anim: 'curl', cue: 'Curl pelvis upward toward ribs rather than just swinging legs.' }
+      ]
+    };
 
     const DEFAULT_MEALS = [
       { id: 'm1', time: '06:30', title: 'Pre-Workout: Unripe Banana + Black Coffee + 10 Almonds', protein: 4 },
@@ -180,24 +267,62 @@
       { id: 'm6', time: '20:30', title: 'Dinner: 150g Fish / Tofu + Tomato Rasam + Rice', protein: 32 }
     ];
 
-    let state = JSON.parse(localStorage.getItem('lifeFitProState')) || {
+    let state = JSON.parse(localStorage.getItem('lifeFitProV2')) || {
+      profile: { name: 'Prasanna', proteinGoal: 130, pin: '' },
+      loggedIn: false,
+      activeDay: 'Day1',
       mealsDone: {},
       water: {},
       workouts: {},
       alarms: [
         { label: 'Whey Isolate + Creatine', time: '08:00' },
         { label: 'Low-FODMAP Lunch', time: '13:30' },
-        { label: 'Gym Workout', time: '18:30' }
+        { label: '4-Day Gym Session', time: '18:30' }
       ],
       expenses: [],
-      notes: {},
       costEnabled: true
     };
 
-    function saveState() { localStorage.setItem('lifeFitProState', JSON.stringify(state)); }
+    function saveState() { localStorage.setItem('lifeFitProV2', JSON.stringify(state)); }
 
+    // LOGIN & PROFILE
+    function checkAuth() {
+      if (state.loggedIn) {
+        document.getElementById('loginScreen').classList.add('hidden');
+        document.getElementById('displayUserName').innerText = state.profile.name;
+        document.getElementById('avatarInitial').innerText = state.profile.name.charAt(0).toUpperCase();
+        document.getElementById('targetProteinDisplay').innerText = state.profile.proteinGoal;
+      } else {
+        document.getElementById('loginName').value = state.profile.name;
+        document.getElementById('loginProtein').value = state.profile.proteinGoal;
+      }
+    }
+
+    function completeLogin() {
+      const enteredPin = document.getElementById('loginPin').value;
+      if (state.profile.pin && enteredPin && enteredPin !== state.profile.pin) {
+        alert('Incorrect PIN');
+        return;
+      }
+      state.profile.name = document.getElementById('loginName').value.trim() || 'Prasanna';
+      state.profile.proteinGoal = parseInt(document.getElementById('loginProtein').value) || 130;
+      if (enteredPin) state.profile.pin = enteredPin;
+      state.loggedIn = true;
+      saveState();
+      checkAuth();
+      renderMeals();
+    }
+
+    function logoutUser() {
+      state.loggedIn = false;
+      saveState();
+      document.getElementById('loginPin').value = '';
+      document.getElementById('loginScreen').classList.remove('hidden');
+    }
+
+    // NAVIGATION
     function switchTab(tab) {
-      ['diet', 'workout', 'charts', 'settings'].forEach(t => {
+      ['workout', 'diet', 'charts', 'settings'].forEach(t => {
         document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
         const navBtn = document.getElementById(`nav-${t}`);
         navBtn.classList.toggle('tab-active', t === tab);
@@ -206,9 +331,83 @@
       if (tab === 'charts') renderCharts();
     }
 
+    // 4-DAY GYM SPLIT & ANIMATED MODAL
+    let currentModalEx = null;
+
+    function selectSplitDay(day) {
+      state.activeDay = day;
+      saveState();
+      ['Day1', 'Day2', 'Day3', 'Day4'].forEach(d => {
+        const b = document.getElementById(`btn-${d}`);
+        if (d === day) {
+          b.className = 'split-btn bg-sky-500 text-slate-950 font-bold py-2 rounded-xl text-xs transition';
+        } else {
+          b.className = 'split-btn text-slate-400 py-2 rounded-xl text-xs transition';
+        }
+      });
+      renderExercises();
+    }
+
+    function renderExercises() {
+      const container = document.getElementById('exerciseListContainer');
+      const exercises = FOUR_DAY_PLAN[state.activeDay];
+      const todayLogs = state.workouts[TODAY] || [];
+
+      container.innerHTML = exercises.map((ex, idx) => {
+        const setsLogged = todayLogs.filter(l => l.ex === ex.name).length;
+        return `
+          <div onclick="openExerciseModal(${idx})" class="bg-slate-900 border border-slate-800 hover:border-sky-500/50 rounded-2xl p-3 flex items-center gap-3 cursor-pointer transition">
+            <div class="bg-slate-950 rounded-xl p-1.5 border border-slate-800 shrink-0">
+              ${getAnimSVG(ex.anim)}
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="flex justify-between items-center">
+                <span class="text-[10px] font-bold uppercase tracking-wider text-sky-400">${ex.muscle}</span>
+                <span class="text-[10px] px-2 py-0.5 rounded-full ${setsLogged > 0 ? 'bg-emerald-500/20 text-emerald-300' : 'bg-slate-800 text-slate-400'}">${setsLogged} sets</span>
+              </div>
+              <h3 class="text-sm font-bold text-white truncate mt-0.5">${ex.name}</h3>
+              <p class="text-xs text-slate-400 mt-0.5">Target: <strong class="text-slate-200">${ex.sets}</strong> • Tap for Form & Log</p>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function openExerciseModal(idx) {
+      currentModalEx = FOUR_DAY_PLAN[state.activeDay][idx];
+      document.getElementById('modalMuscle').innerText = currentModalEx.muscle;
+      document.getElementById('modalTitle').innerText = currentModalEx.name;
+      document.getElementById('modalAnimBox').innerHTML = getAnimSVG(currentModalEx.anim);
+      document.getElementById('modalCue').innerText = `Form Cue: ${currentModalEx.cue}`;
+      renderModalSets();
+      document.getElementById('exerciseModal').classList.remove('hidden');
+    }
+
+    function closeModal() {
+      document.getElementById('exerciseModal').classList.add('hidden');
+      renderExercises();
+    }
+
+    function saveSetFromModal() {
+      const wt = parseFloat(document.getElementById('modalWeight').value) || 0;
+      const reps = parseInt(document.getElementById('modalReps').value) || 0;
+      if (!reps) return;
+      if (!state.workouts[TODAY]) state.workouts[TODAY] = [];
+      state.workouts[TODAY].push({ split: state.activeDay, ex: currentModalEx.name, wt, reps, vol: wt * reps });
+      document.getElementById('modalReps').value = '';
+      saveState();
+      renderModalSets();
+    }
+
+    function renderModalSets() {
+      const logs = (state.workouts[TODAY] || []).filter(l => l.ex === currentModalEx.name);
+      document.getElementById('modalTodaySets').innerHTML = logs.length
+        ? logs.map((l, i) => `<li>Set ${i + 1}: <strong>${l.wt} kg × ${l.reps} reps</strong></li>`).join('')
+        : '<li class="text-slate-500">No sets logged yet today.</li>';
+    }
+
     // DIET & WATER
     function updateWater(delta) {
-      state.water[TODAY] = Math.max(0, +( (state.water[TODAY] || 0) + delta ).toFixed(2));
+      state.water[TODAY] = Math.max(0, +((state.water[TODAY] || 0) + delta).toFixed(2));
       saveState();
       renderMeals();
     }
@@ -224,19 +423,20 @@
         const isChecked = doneToday.includes(meal.id);
         if (isChecked) totalProtein += meal.protein;
         container.innerHTML += `
-          <div onclick="toggleMeal('${meal.id}')" class="p-3.5 rounded-2xl border transition cursor-pointer flex items-center justify-between ${isChecked ? 'bg-emerald-950/40 border-emerald-500/50' : 'bg-slate-800/60 border-slate-700'}">
+          <div onclick="toggleMeal('${meal.id}')" class="p-3.5 rounded-2xl border transition cursor-pointer flex items-center justify-between ${isChecked ? 'bg-emerald-950/30 border-emerald-500/40' : 'bg-slate-900 border-slate-800'}">
             <div class="pr-3">
               <span class="text-[11px] font-semibold text-sky-400">${meal.time} • +${meal.protein}g Protein</span>
-              <p class="text-sm ${isChecked ? 'line-through text-slate-400' : 'text-slate-100'}">${meal.title}</p>
+              <p class="text-xs mt-0.5 ${isChecked ? 'line-through text-slate-500' : 'text-slate-100'}">${meal.title}</p>
             </div>
-            <div class="w-6 h-6 rounded-full border-2 flex items-center justify-center ${isChecked ? 'bg-emerald-400 border-emerald-400 text-slate-950 font-bold' : 'border-slate-500'}">
+            <div class="w-6 h-6 rounded-full border-2 flex items-center justify-center shrink-0 ${isChecked ? 'bg-emerald-400 border-emerald-400 text-slate-950 font-bold' : 'border-slate-600'}">
               ${isChecked ? '✓' : ''}
             </div>
           </div>`;
       });
 
+      const goal = state.profile.proteinGoal || 130;
       document.getElementById('proteinTotal').innerText = totalProtein;
-      const pct = Math.min(100, Math.round((totalProtein / 130) * 100));
+      const pct = Math.min(100, Math.round((totalProtein / goal) * 100));
       document.getElementById('proteinPct').innerText = `${pct}%`;
       document.getElementById('proteinBar').style.width = `${pct}%`;
     }
@@ -250,39 +450,9 @@
       renderMeals();
     }
 
-    // WORKOUTS
-    function logWorkout() {
-      const split = document.getElementById('workoutSplit').value;
-      const ex = document.getElementById('exerciseName').value.trim();
-      const wt = parseFloat(document.getElementById('weightKg').value) || 0;
-      const reps = parseInt(document.getElementById('repsCount').value) || 0;
-      if (!ex || !reps) return;
-
-      if (!state.workouts[TODAY]) state.workouts[TODAY] = [];
-      state.workouts[TODAY].push({ split, ex, wt, reps, vol: wt * reps });
-      document.getElementById('exerciseName').value = '';
-      document.getElementById('repsCount').value = '';
-      saveState();
-      renderWorkouts();
-    }
-
-    function renderWorkouts() {
-      const list = document.getElementById('workoutLogList');
-      const logs = state.workouts[TODAY] || [];
-      list.innerHTML = logs.length ? logs.map(l => `
-        <li class="flex justify-between bg-slate-900/80 px-3 py-2 rounded-xl">
-          <span><strong class="text-sky-400">${l.ex}</strong> (${l.split})</span>
-          <span>${l.wt} × ${l.reps}</span>
-        </li>`).join('') : '<li class="text-slate-500 text-xs">No exercises logged today.</li>';
-    }
-
-    // ALARMS & CALENDAR SYNC
+    // ALARMS & EXPENSES
     function requestNotifPermission() {
-      if ('Notification' in window) {
-        Notification.requestPermission().then(p => alert(p === 'granted' ? 'Notifications enabled!' : 'Check iOS Settings -> Notifications.'));
-      } else {
-        alert('Tap Share -> Add to Home Screen in Safari first to enable notifications.');
-      }
+      if ('Notification' in window) Notification.requestPermission();
     }
 
     function addAlarm() {
@@ -303,23 +473,11 @@
 
     function renderAlarms() {
       document.getElementById('alarmList').innerHTML = state.alarms.map((a, i) => `
-        <li class="flex justify-between items-center bg-slate-900/80 px-3 py-2 rounded-xl">
+        <li class="flex justify-between items-center bg-slate-950 px-3 py-2 rounded-xl">
           <span><strong class="text-sky-400">${a.time}</strong> — ${a.label}</span>
-          <button onclick="removeAlarm(${i})" class="text-rose-400 text-xs">✕</button>
+          <button onclick="removeAlarm(${i})" class="text-rose-400">✕</button>
         </li>`).join('');
     }
-
-    setInterval(() => {
-      const now = new Date();
-      const hhmm = now.toTimeString().slice(0, 5);
-      if (now.getSeconds() === 0) {
-        state.alarms.forEach(a => {
-          if (a.time === hhmm && 'Notification' in window && Notification.permission === 'granted') {
-            new Notification('LifeFit Pro Reminder', { body: a.label });
-          }
-        });
-      }
-    }, 1000);
 
     function downloadICS() {
       let ics = "BEGIN:VCALENDAR\nVERSION:2.0\nPRODID:-//LifeFit Pro//EN\n";
@@ -335,7 +493,6 @@
       link.click();
     }
 
-    // EXPENSE TRACKER & NOTES
     function toggleCostModule() {
       state.costEnabled = document.getElementById('toggleCost').checked;
       document.getElementById('costModuleBody').classList.toggle('hidden', !state.costEnabled);
@@ -359,26 +516,20 @@
       document.getElementById('toggleCost').checked = state.costEnabled;
       document.getElementById('costModuleBody').classList.toggle('hidden', !state.costEnabled);
       document.getElementById('expenseChartCard').classList.toggle('hidden', !state.costEnabled);
-
       const monthItems = state.expenses.filter(e => e.month === MONTH_KEY);
       const total = monthItems.reduce((sum, e) => sum + e.amt, 0);
       document.getElementById('monthlySpendTotal').innerText = `₹${total.toLocaleString('en-IN')}`;
       document.getElementById('expenseList').innerHTML = monthItems.slice().reverse().map(e => `
-        <li class="flex justify-between bg-slate-900/70 px-2.5 py-1.5 rounded-lg">
+        <li class="flex justify-between bg-slate-950 px-2.5 py-1.5 rounded-lg">
           <span>[${e.cat}] ${e.item}</span>
           <span class="text-amber-400 font-semibold">₹${e.amt}</span>
         </li>`).join('');
     }
 
-    function saveNotes() {
-      state.notes[TODAY] = document.getElementById('dailyNotes').value;
-      saveState();
-    }
-
     function exportBackup() {
       const link = document.createElement('a');
       link.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }));
-      link.download = `lifefit_backup_${TODAY}.json`;
+      link.download = `prasanna_lifefit_${TODAY}.json`;
       link.click();
     }
 
@@ -390,25 +541,23 @@
         d.setDate(d.getDate() - (6 - i));
         return d.toISOString().split('T')[0];
       });
-
+      const volData = last7.map(d => (state.workouts[d] || []).reduce((sum, w) => sum + w.vol, 0));
       const proteinData = last7.map(d => (state.mealsDone[d] || []).reduce((sum, id) => {
         const m = DEFAULT_MEALS.find(x => x.id === id);
         return sum + (m ? m.protein : 0);
       }, 0));
 
-      const volData = last7.map(d => (state.workouts[d] || []).reduce((sum, w) => sum + w.vol, 0));
+      if (charts.v) charts.v.destroy();
+      charts.v = new Chart(document.getElementById('volumeChart'), {
+        type: 'line',
+        data: { labels: last7.map(d => d.slice(5)), datasets: [{ data: volData, borderColor: '#38bdf8', tension: 0.3, fill: true, backgroundColor: 'rgba(56,189,248,0.12)' }] },
+        options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+      });
 
       if (charts.p) charts.p.destroy();
       charts.p = new Chart(document.getElementById('proteinChart'), {
         type: 'bar',
-        data: { labels: last7.map(d => d.slice(5)), datasets: [{ data: proteinData, backgroundColor: '#38bdf8', borderRadius: 6 }] },
-        options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
-      });
-
-      if (charts.v) charts.v.destroy();
-      charts.v = new Chart(document.getElementById('volumeChart'), {
-        type: 'line',
-        data: { labels: last7.map(d => d.slice(5)), datasets: [{ data: volData, borderColor: '#34d399', tension: 0.3, fill: true, backgroundColor: 'rgba(52,211,153,0.1)' }] },
+        data: { labels: last7.map(d => d.slice(5)), datasets: [{ data: proteinData, backgroundColor: '#34d399', borderRadius: 6 }] },
         options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
       });
 
@@ -416,7 +565,6 @@
         const monthItems = state.expenses.filter(e => e.month === MONTH_KEY);
         const cats = ['Supplements', 'Groceries', 'Gym'];
         const catTotals = cats.map(c => monthItems.filter(e => e.cat === c).reduce((s, e) => s + e.amt, 0));
-
         if (charts.e) charts.e.destroy();
         charts.e = new Chart(document.getElementById('expenseChart'), {
           type: 'doughnut',
@@ -425,9 +573,9 @@
       }
     }
 
-    document.getElementById('dailyNotes').value = state.notes[TODAY] || '';
+    checkAuth();
+    selectSplitDay(state.activeDay);
     renderMeals();
-    renderWorkouts();
     renderAlarms();
     renderExpenses();
   </script>
