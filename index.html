@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="LifeFit Pro" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/2964/2964514.png" />
+  <title>LifeFit Pro — All-in-One Tracker</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body { -webkit-tap-highlight-color: transparent; background-color: #0f172a; color: #f8fafc; }
+    .tab-active { color: #38bdf8; border-top: 2px solid #38bdf8; }
+  </style>
+</head>
+<body class="pb-24 font-sans antialiased">
+
+  <!-- Header -->
+  <header class="sticky top-0 z-20 bg-slate-900/95 backdrop-blur border-b border-slate-800 px-4 py-3 flex justify-between items-center">
+    <div>
+      <h1 class="text-lg font-bold text-sky-400">LifeFit Pro</h1>
+      <p class="text-xs text-slate-400" id="headerDate"></p>
+    </div>
+    <button onclick="requestNotifPermission()" class="bg-sky-500/20 text-sky-300 border border-sky-500/40 px-3 py-1.5 rounded-full text-xs font-medium">
+      🔔 Alerts
+    </button>
+  </header>
+
+  <main class="p-4 max-w-md mx-auto space-y-5">
+
+    <!-- TAB 1: DIET & HYDRATION -->
+    <section id="view-diet" class="space-y-4">
+      <!-- Protein Progress -->
+      <div class="bg-slate-800/80 rounded-2xl p-4 border border-slate-700">
+        <div class="flex justify-between items-end mb-2">
+          <div>
+            <span class="text-xs uppercase tracking-wider text-slate-400">Daily Protein Goal</span>
+            <h2 class="text-2xl font-bold text-white"><span id="proteinTotal">0</span> <span class="text-sm font-normal text-slate-400">/ 130g</span></h2>
+          </div>
+          <span id="proteinPct" class="text-sm font-semibold text-emerald-400">0%</span>
+        </div>
+        <div class="w-full bg-slate-700 rounded-full h-2.5">
+          <div id="proteinBar" class="bg-emerald-400 h-2.5 rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- Water Tracker (3.5L Creatine Hydration) -->
+      <div class="bg-slate-800/80 rounded-2xl p-4 border border-slate-700 flex justify-between items-center">
+        <div>
+          <span class="text-xs text-slate-400 uppercase">Hydration (Target: 3.5L)</span>
+          <p class="text-lg font-bold text-sky-300"><span id="waterLiters">0.0</span> L</p>
+        </div>
+        <div class="flex gap-2">
+          <button onclick="updateWater(-0.25)" class="bg-slate-700 px-3 py-1.5 rounded-xl text-sm font-bold">-</button>
+          <button onclick="updateWater(0.25)" class="bg-sky-500 text-slate-950 px-3 py-1.5 rounded-xl text-sm font-bold">+250ml</button>
+        </div>
+      </div>
+
+      <!-- Low-FODMAP Meal Checklist -->
+      <div class="space-y-2.5" id="mealChecklist"></div>
+    </section>
+
+    <!-- TAB 2: GYM WORKOUT TRACKER -->
+    <section id="view-workout" class="hidden space-y-4">
+      <div class="bg-slate-800/80 rounded-2xl p-4 border border-slate-700 space-y-3">
+        <h2 class="text-base font-semibold text-sky-300">Log Exercise Set</h2>
+        <select id="workoutSplit" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-2.5 text-sm">
+          <option value="Push">Push (Chest / Shoulders / Triceps)</option>
+          <option value="Pull">Pull (Back / Biceps / Rear Delts)</option>
+          <option value="Legs">Legs & Core</option>
+          <option value="Cardio">Treadmill / Outdoor Run</option>
+        </select>
+        <div class="grid grid-cols-3 gap-2">
+          <input id="exerciseName" type="text" placeholder="Exercise (e.g., Bench Press)" class="col-span-3 bg-slate-900 border border-slate-700 rounded-xl p-2.5 text-sm" />
+          <input id="weightKg" type="number" placeholder="Kg / Mins" class="bg-slate-900 border border-slate-700 rounded-xl p-2.5 text-sm" />
+          <input id="repsCount" type="number" placeholder="Reps / Km" class="bg-slate-900 border border-slate-700 rounded-xl p-2.5 text-sm" />
+          <button onclick="logWorkout()" class="bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold rounded-xl text-sm">Log</button>
+        </div>
+      </div>
+
+      <div class="bg-slate-800/80 rounded-2xl p-4 border border-slate-700">
+        <h3 class="text-sm font-semibold text-slate-300 mb-2">Today's Workout Log</h3>
+        <ul id="workoutLogList" class="space-y-2 text-sm text-slate-300"></ul>
+      </div>
+    </section>
+
+    <!-- TAB 3: CHARTS & ANALYTICS -->
+    <section id="view-charts" class="hidden space-y-4">
+      <div class="bg-slate-800/80 rounded-2xl p-4 border border-slate-700">
+        <h3 class="text-sm font-semibold text-sky-300 mb-3">7-Day Protein Intake (g)</h3>
+        <canvas id="proteinChart" height="170"></canvas>
+      </div>
+      <div class="bg-slate-800/80 rounded-2xl p-4 border border-slate-700">
+        <h3 class="text-sm font-semibold text-emerald-300 mb-3">7-Day Training Volume (kg × reps)</h3>
+        <canvas id="volumeChart" height="170"></canvas>
+      </div>
+      <div id="expenseChartCard" class="bg-slate-800/80 rounded-2xl p-4 border border-slate-700">
+        <h3 class="text-sm font-semibold text-amber-300 mb-3">Monthly Fitness & Food Spend (₹)</h3>
+        <canvas id="expenseChart" height="170"></canvas>
+      </div>
+    </section>
+
+    <!-- TAB 4: ALARMS, NOTES & OPTIONAL ₹ EXPENSE -->
+    <section id="view-settings" class="hidden space-y-4">
+      <!-- Alarms -->
+      <div class="bg-slate-800/80 rounded-2xl p-4 border border-slate-700 space-y-3">
+        <h2 class="text-base font-semibold text-sky-300">Meal & Gym Alarms</h2>
+        <div class="flex gap-2">
+          <input id="alarmLabel" type="text" placeholder="Reminder label" class="flex-1 bg-slate-900 border border-slate-700 rounded-xl p-2 text-sm" />
+          <input id="alarmTime" type="time" class="bg-slate-900 border border-slate-700 rounded-xl p-2 text-sm" />
+          <button onclick="addAlarm()" class="bg-sky-500 text-slate-950 font-semibold px-3 rounded-xl text-sm">Add</button>
+        </div>
+        <ul id="alarmList" class="space-y-2 text-sm"></ul>
+        <button onclick="downloadICS()" class="w-full bg-slate-700 hover:bg-slate-600 text-white py-2.5 rounded-xl text-xs font-medium">
+          📅 Sync Alarms to iPhone Calendar (.ics)
+        </button>
+      </div>
+
+      <!-- Optional Monthly Expense Tracker -->
+      <div class="bg-slate-800/80 rounded-2xl p-4 border border-slate-700 space-y-3">
+        <div class="flex justify-between items-center">
+          <h2 class="text-base font-semibold text-amber-300">Monthly Expense Tracker</h2>
+          <label class="inline-flex items-center cursor-pointer">
+            <input type="checkbox" id="toggleCost" onchange="toggleCostModule()" class="sr-only peer" checked>
+            <div class="w-9 h-5 bg-slate-700 rounded-full peer peer-checked:bg-amber-400 after:content-[''] after:block after:w-4 after:h-4 after:bg-white after:rounded-full after:translate-x-0.5 after:translate-y-0.5 peer-checked:after:translate-x-4 transition-all"></div>
+          </label>
+        </div>
+
+        <div id="costModuleBody" class="space-y-3">
+          <div class="flex justify-between text-sm bg-slate-900/80 p-3 rounded-xl">
+            <span class="text-slate-400">Month Total:</span>
+            <span class="font-bold text-amber-400" id="monthlySpendTotal">₹0</span>
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            <select id="costCategory" class="bg-slate-900 border border-slate-700 rounded-xl p-2 text-xs">
+              <option value="Supplements">Supplements</option>
+              <option value="Groceries">FODMAP Food</option>
+              <option value="Gym">Gym / Gear</option>
+            </select>
+            <input id="costItem" type="text" placeholder="Item" class="bg-slate-900 border border-slate-700 rounded-xl p-2 text-xs" />
+            <input id="costAmount" type="number" placeholder="₹" class="bg-slate-900 border border-slate-700 rounded-xl p-2 text-xs" />
+          </div>
+          <button onclick="addExpense()" class="w-full bg-amber-400 text-slate-950 font-semibold py-2 rounded-xl text-sm">Add Expense</button>
+          <ul id="expenseList" class="space-y-1.5 text-xs text-slate-300 max-h-36 overflow-y-auto"></ul>
+        </div>
+      </div>
+
+      <!-- Daily Gut & Workout Notes + Backup -->
+      <div class="bg-slate-800/80 rounded-2xl p-4 border border-slate-700 space-y-3">
+        <h2 class="text-base font-semibold text-purple-300">Daily Gut & Lift Notes</h2>
+        <textarea id="dailyNotes" rows="3" onchange="saveNotes()" placeholder="Log digestion, energy levels, or PR notes..." class="w-full bg-slate-900 border border-slate-700 rounded-xl p-2.5 text-sm"></textarea>
+        <button onclick="exportBackup()" class="w-full bg-slate-700 text-slate-200 py-2 rounded-xl text-xs">💾 Export Data Backup (JSON)</button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Bottom Navigation -->
+  <nav class="fixed bottom-0 inset-x-0 bg-slate-900/95 backdrop-blur border-t border-slate-800 flex justify-around py-2.5 text-xs">
+    <button onclick="switchTab('diet')" id="nav-diet" class="tab-active flex flex-col items-center gap-1 px-3 py-1">🍽️<span>Diet</span></button>
+    <button onclick="switchTab('workout')" id="nav-workout" class="text-slate-400 flex flex-col items-center gap-1 px-3 py-1">🏋️<span>Gym</span></button>
+    <button onclick="switchTab('charts')" id="nav-charts" class="text-slate-400 flex flex-col items-center gap-1 px-3 py-1">📊<span>Charts</span></button>
+    <button onclick="switchTab('settings')" id="nav-settings" class="text-slate-400 flex flex-col items-center gap-1 px-3 py-1">⚙️<span>Hub</span></button>
+  </nav>
+
+  <script>
+    const TODAY = new Date().toISOString().split('T')[0];
+    const MONTH_KEY = TODAY.slice(0, 7);
+    document.getElementById('headerDate').innerText = new Date().toDateString();
+
+    const DEFAULT_MEALS = [
+      { id: 'm1', time: '06:30', title: 'Pre-Workout: Unripe Banana + Black Coffee + 10 Almonds', protein: 4 },
+      { id: 'm2', time: '08:00', title: 'Post-Workout: 1 Scoop Whey Isolate + 5g Creatine', protein: 26 },
+      { id: 'm3', time: '09:00', title: 'Breakfast: 4 Whole Eggs + 2 Ragi/Rice Dosas', protein: 28 },
+      { id: 'm4', time: '13:30', title: 'Lunch: 150g Pepper Chicken + Rice + Poriyal + LF Curd', protein: 42 },
+      { id: 'm5', time: '17:30', title: 'Snack: Pori + 30g Roasted Peanuts + Pineapple', protein: 10 },
+      { id: 'm6', time: '20:30', title: 'Dinner: 150g Fish / Tofu + Tomato Rasam + Rice', protein: 32 }
+    ];
+
+    let state = JSON.parse(localStorage.getItem('lifeFitProState')) || {
+      mealsDone: {},
+      water: {},
+      workouts: {},
+      alarms: [
+        { label: 'Whey Isolate + Creatine', time: '08:00' },
+        { label: 'Low-FODMAP Lunch', time: '13:30' },
+        { label: 'Gym Workout', time: '18:30' }
+      ],
+      expenses: [],
+      notes: {},
+      costEnabled: true
+    };
+
+    function saveState() { localStorage.setItem('lifeFitProState', JSON.stringify(state)); }
+
+    function switchTab(tab) {
+      ['diet', 'workout', 'charts', 'settings'].forEach(t => {
+        document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
+        const navBtn = document.getElementById(`nav-${t}`);
+        navBtn.classList.toggle('tab-active', t === tab);
+        navBtn.classList.toggle('text-slate-400', t !== tab);
+      });
+      if (tab === 'charts') renderCharts();
+    }
+
+    // DIET & WATER
+    function updateWater(delta) {
+      state.water[TODAY] = Math.max(0, +( (state.water[TODAY] || 0) + delta ).toFixed(2));
+      saveState();
+      renderMeals();
+    }
+
+    function renderMeals() {
+      document.getElementById('waterLiters').innerText = (state.water[TODAY] || 0).toFixed(2);
+      const doneToday = state.mealsDone[TODAY] || [];
+      const container = document.getElementById('mealChecklist');
+      container.innerHTML = '';
+      let totalProtein = 0;
+
+      DEFAULT_MEALS.forEach(meal => {
+        const isChecked = doneToday.includes(meal.id);
+        if (isChecked) totalProtein += meal.protein;
+        container.innerHTML += `
+          <div onclick="toggleMeal('${meal.id}')" class="p-3.5 rounded-2xl border transition cursor-pointer flex items-center justify-between ${isChecked ? 'bg-emerald-950/40 border-emerald-500/50' : 'bg-slate-800/60 border-slate-700'}">
+            <div class="pr-3">
+              <span class="text-[11px] font-semibold text-sky-400">${meal.time} • +${meal.protein}g Protein</span>
+              <p class="text-sm ${isChecked ? 'line-through text-slate-400' : 'text-slate-100'}">${meal.title}</p>
+            </div>
+            <div class="w-6 h-6 rounded-full border-2 flex items-center justify-center ${isChecked ? 'bg-emerald-400 border-emerald-400 text-slate-950 font-bold' : 'border-slate-500'}">
+              ${isChecked ? '✓' : ''}
+            </div>
+          </div>`;
+      });
+
+      document.getElementById('proteinTotal').innerText = totalProtein;
+      const pct = Math.min(100, Math.round((totalProtein / 130) * 100));
+      document.getElementById('proteinPct').innerText = `${pct}%`;
+      document.getElementById('proteinBar').style.width = `${pct}%`;
+    }
+
+    function toggleMeal(id) {
+      if (!state.mealsDone[TODAY]) state.mealsDone[TODAY] = [];
+      const idx = state.mealsDone[TODAY].indexOf(id);
+      if (idx > -1) state.mealsDone[TODAY].splice(idx, 1);
+      else state.mealsDone[TODAY].push(id);
+      saveState();
+      renderMeals();
+    }
+
+    // WORKOUTS
+    function logWorkout() {
+      const split = document.getElementById('workoutSplit').value;
+      const ex = document.getElementById('exerciseName').value.trim();
+      const wt = parseFloat(document.getElementById('weightKg').value) || 0;
+      const reps = parseInt(document.getElementById('repsCount').value) || 0;
+      if (!ex || !reps) return;
+
+      if (!state.workouts[TODAY]) state.workouts[TODAY] = [];
+      state.workouts[TODAY].push({ split, ex, wt, reps, vol: wt * reps });
+      document.getElementById('exerciseName').value = '';
+      document.getElementById('repsCount').value = '';
+      saveState();
+      renderWorkouts();
+    }
+
+    function renderWorkouts() {
+      const list = document.getElementById('workoutLogList');
+      const logs = state.workouts[TODAY] || [];
+      list.innerHTML = logs.length ? logs.map(l => `
+        <li class="flex justify-between bg-slate-900/80 px-3 py-2 rounded-xl">
+          <span><strong class="text-sky-400">${l.ex}</strong> (${l.split})</span>
+          <span>${l.wt} × ${l.reps}</span>
+        </li>`).join('') : '<li class="text-slate-500 text-xs">No exercises logged today.</li>';
+    }
+
+    // ALARMS & CALENDAR SYNC
+    function requestNotifPermission() {
+      if ('Notification' in window) {
+        Notification.requestPermission().then(p => alert(p === 'granted' ? 'Notifications enabled!' : 'Check iOS Settings -> Notifications.'));
+      } else {
+        alert('Tap Share -> Add to Home Screen in Safari first to enable notifications.');
+      }
+    }
+
+    function addAlarm() {
+      const label = document.getElementById('alarmLabel').value.trim();
+      const time = document.getElementById('alarmTime').value;
+      if (!label || !time) return;
+      state.alarms.push({ label, time });
+      document.getElementById('alarmLabel').value = '';
+      saveState();
+      renderAlarms();
+    }
+
+    function removeAlarm(idx) {
+      state.alarms.splice(idx, 1);
+      saveState();
+      renderAlarms();
+    }
+
+    function renderAlarms() {
+      document.getElementById('alarmList').innerHTML = state.alarms.map((a, i) => `
+        <li class="flex justify-between items-center bg-slate-900/80 px-3 py-2 rounded-xl">
+          <span><strong class="text-sky-400">${a.time}</strong> — ${a.label}</span>
+          <button onclick="removeAlarm(${i})" class="text-rose-400 text-xs">✕</button>
+        </li>`).join('');
+    }
+
+    setInterval(() => {
+      const now = new Date();
+      const hhmm = now.toTimeString().slice(0, 5);
+      if (now.getSeconds() === 0) {
+        state.alarms.forEach(a => {
+          if (a.time === hhmm && 'Notification' in window && Notification.permission === 'granted') {
+            new Notification('LifeFit Pro Reminder', { body: a.label });
+          }
+        });
+      }
+    }, 1000);
+
+    function downloadICS() {
+      let ics = "BEGIN:VCALENDAR\nVERSION:2.0\nPRODID:-//LifeFit Pro//EN\n";
+      state.alarms.forEach((a, idx) => {
+        const [hh, mm] = a.time.split(':');
+        const dt = TODAY.replace(/-/g, '') + `T${hh}${mm}00`;
+        ics += `BEGIN:VEVENT\nUID:lifefit-${idx}@pro\nDTSTART:${dt}\nRRULE:FREQ=DAILY\nSUMMARY:${a.label}\nBEGIN:VALARM\nTRIGGER:-PT0M\nACTION:DISPLAY\nDESCRIPTION:${a.label}\nEND:VALARM\nEND:VEVENT\n`;
+      });
+      ics += "END:VCALENDAR";
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' }));
+      link.download = 'lifefit_alarms.ics';
+      link.click();
+    }
+
+    // EXPENSE TRACKER & NOTES
+    function toggleCostModule() {
+      state.costEnabled = document.getElementById('toggleCost').checked;
+      document.getElementById('costModuleBody').classList.toggle('hidden', !state.costEnabled);
+      document.getElementById('expenseChartCard').classList.toggle('hidden', !state.costEnabled);
+      saveState();
+    }
+
+    function addExpense() {
+      const cat = document.getElementById('costCategory').value;
+      const item = document.getElementById('costItem').value.trim();
+      const amt = parseFloat(document.getElementById('costAmount').value) || 0;
+      if (!item || !amt) return;
+      state.expenses.push({ date: TODAY, month: MONTH_KEY, cat, item, amt });
+      document.getElementById('costItem').value = '';
+      document.getElementById('costAmount').value = '';
+      saveState();
+      renderExpenses();
+    }
+
+    function renderExpenses() {
+      document.getElementById('toggleCost').checked = state.costEnabled;
+      document.getElementById('costModuleBody').classList.toggle('hidden', !state.costEnabled);
+      document.getElementById('expenseChartCard').classList.toggle('hidden', !state.costEnabled);
+
+      const monthItems = state.expenses.filter(e => e.month === MONTH_KEY);
+      const total = monthItems.reduce((sum, e) => sum + e.amt, 0);
+      document.getElementById('monthlySpendTotal').innerText = `₹${total.toLocaleString('en-IN')}`;
+      document.getElementById('expenseList').innerHTML = monthItems.slice().reverse().map(e => `
+        <li class="flex justify-between bg-slate-900/70 px-2.5 py-1.5 rounded-lg">
+          <span>[${e.cat}] ${e.item}</span>
+          <span class="text-amber-400 font-semibold">₹${e.amt}</span>
+        </li>`).join('');
+    }
+
+    function saveNotes() {
+      state.notes[TODAY] = document.getElementById('dailyNotes').value;
+      saveState();
+    }
+
+    function exportBackup() {
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }));
+      link.download = `lifefit_backup_${TODAY}.json`;
+      link.click();
+    }
+
+    // CHARTS
+    let charts = {};
+    function renderCharts() {
+      const last7 = [...Array(7)].map((_, i) => {
+        const d = new Date();
+        d.setDate(d.getDate() - (6 - i));
+        return d.toISOString().split('T')[0];
+      });
+
+      const proteinData = last7.map(d => (state.mealsDone[d] || []).reduce((sum, id) => {
+        const m = DEFAULT_MEALS.find(x => x.id === id);
+        return sum + (m ? m.protein : 0);
+      }, 0));
+
+      const volData = last7.map(d => (state.workouts[d] || []).reduce((sum, w) => sum + w.vol, 0));
+
+      if (charts.p) charts.p.destroy();
+      charts.p = new Chart(document.getElementById('proteinChart'), {
+        type: 'bar',
+        data: { labels: last7.map(d => d.slice(5)), datasets: [{ data: proteinData, backgroundColor: '#38bdf8', borderRadius: 6 }] },
+        options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+      });
+
+      if (charts.v) charts.v.destroy();
+      charts.v = new Chart(document.getElementById('volumeChart'), {
+        type: 'line',
+        data: { labels: last7.map(d => d.slice(5)), datasets: [{ data: volData, borderColor: '#34d399', tension: 0.3, fill: true, backgroundColor: 'rgba(52,211,153,0.1)' }] },
+        options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+      });
+
+      if (state.costEnabled) {
+        const monthItems = state.expenses.filter(e => e.month === MONTH_KEY);
+        const cats = ['Supplements', 'Groceries', 'Gym'];
+        const catTotals = cats.map(c => monthItems.filter(e => e.cat === c).reduce((s, e) => s + e.amt, 0));
+
+        if (charts.e) charts.e.destroy();
+        charts.e = new Chart(document.getElementById('expenseChart'), {
+          type: 'doughnut',
+          data: { labels: cats, datasets: [{ data: catTotals, backgroundColor: ['#fbbf24', '#34d399', '#38bdf8'], borderWidth: 0 }] }
+        });
+      }
+    }
+
+    document.getElementById('dailyNotes').value = state.notes[TODAY] || '';
+    renderMeals();
+    renderWorkouts();
+    renderAlarms();
+    renderExpenses();
+  </script>
+</body>
+</html>
